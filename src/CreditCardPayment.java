@@ -1,19 +1,31 @@
-public class CreditCardPayment extends CardPayment {
-    private double creditLimit;
+public class CreditCardPayment extends CardPayment implements Discount {
 
-    public CreditCardPayment(double amount, String currency, String cardNumber, String cardHolderName, String expiryDate, double creditLimit) {
-        super(amount, currency, cardNumber, cardHolderName, expiryDate);
-        this.creditLimit = creditLimit;
+    private double discountedAmount;
+
+    public CreditCardPayment(double amount, String currency, String cardNumber, String cardHolder, String expiryDate) {
+        super(amount, currency, cardNumber, cardHolder, expiryDate);
     }
 
     @Override
     public void processPayment() {
-        System.out.println("Charging credit card with limit " + creditLimit + " for amount " + getAmount());
-        applyInterest();
-        markAsCompleted();
+        if (validate()) {
+            status = "COMPLETED";
+            System.out.println("Credit Card Payment processed successfully!");
+        } else {
+            status = "FAILED";
+            System.out.println("Credit Card validation failed!");
+        }
     }
 
-    public void applyInterest() {
-        System.out.println("Applying interest if payment is not settled by due date.");
+    @Override
+    public double applyDiscount(double percent) {
+        discountedAmount = amount * (1 - percent / 100);
+        System.out.println("Discount applied: " + percent + "%");
+        return discountedAmount;
+    }
+
+    @Override
+    public double finalAmount() {
+        return discountedAmount > 0 ? discountedAmount : amount;
     }
 }

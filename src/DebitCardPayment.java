@@ -1,19 +1,31 @@
-public class DebitCardPayment extends CardPayment {
-    private double availableBalance;
+public class DebitCardPayment extends CardPayment implements Discount {
 
-    public DebitCardPayment(double amount, String currency, String cardNumber, String cardHolderName, String expiryDate, double availableBalance) {
-        super(amount, currency, cardNumber, cardHolderName, expiryDate);
-        this.availableBalance = availableBalance;
+    private double discountedAmount;
+
+    public DebitCardPayment(double amount, String currency, String cardNumber, String cardHolder, String expiryDate) {
+        super(amount, currency, cardNumber, cardHolder, expiryDate);
     }
 
     @Override
     public void processPayment() {
-        System.out.println("Debiting from account balance " + availableBalance + " for amount " + getAmount());
-        checkSufficientBalance();
-        markAsCompleted();
+        if (validate()) {
+            status = "COMPLETED";
+            System.out.println("Debit Card Payment processed successfully!");
+        } else {
+            status = "FAILED";
+            System.out.println("Debit Card validation failed!");
+        }
     }
 
-    public void checkSufficientBalance() {
-        System.out.println("Checking if balance covers amount...");
+    @Override
+    public double applyDiscount(double percent) {
+        discountedAmount = amount * (1 - percent / 100);
+        System.out.println("Discount applied: " + percent + "%");
+        return discountedAmount;
+    }
+
+    @Override
+    public double finalAmount() {
+        return discountedAmount > 0 ? discountedAmount : amount;
     }
 }

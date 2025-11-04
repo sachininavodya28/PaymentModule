@@ -1,23 +1,20 @@
-public class CardPayment extends Payment {
-    private String cardNumber;
-    private String cardHolderName;
-    private String expiryDate;
+public abstract class CardPayment extends Payment {
+    protected String cardNumber;
+    protected String cardHolder;
+    protected String expiryDate;
 
-    public CardPayment(double amount, String currency, String cardNumber, String cardHolderName, String expiryDate) {
+    public CardPayment(double amount, String currency, String cardNumber, String cardHolder, String expiryDate) {
         super(amount, currency);
         this.cardNumber = cardNumber;
-        this.cardHolderName = cardHolderName;
+        this.cardHolder = cardHolder;
         this.expiryDate = expiryDate;
     }
 
     @Override
-    public void processPayment() {
-        System.out.println("Authorizing card payment for " + cardHolderName + " ...");
-        validateCard();
-        markAsCompleted();
-    }
-
-    public void validateCard() {
-        System.out.println("Validating card number format...");
+    public boolean validate() {
+        System.out.println("Validating card details...");
+        return cardNumber != null && !cardNumber.isEmpty() &&
+                cardHolder != null && !cardHolder.isEmpty() &&
+                expiryDate != null && !expiryDate.isEmpty();
     }
 }

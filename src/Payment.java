@@ -1,50 +1,33 @@
-public class Payment {
-    private double amount;
-    private String currency;
-    private String status;
+import java.util.UUID;
 
-    // Constructor
+public abstract class Payment implements Payable {
+    protected double amount;
+    protected String currency;
+    protected String status;
+    protected String referenceId;
+
     public Payment(double amount, String currency) {
         this.amount = amount;
         this.currency = currency;
         this.status = "PENDING";
+        this.referenceId = "TXN-" + UUID.randomUUID().toString().substring(0, 6);
     }
 
-    // Getters and Setters
-    public double getAmount() {
-        return amount;
-    }
-    public void setAmount(double amount) {
-        this.amount = amount;
+    // Abstract method (must be implemented by subclasses)
+    public abstract void processPayment();
+
+    // Partial interface implementation
+    @Override
+    public String getReference() {
+        return referenceId;
     }
 
-    public String getCurrency() {
-        return currency;
-    }
-
-    public void setCurrency(String currency) {
-        this.currency = currency;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
-    // Common Methods
-    public void processPayment() {
-        System.out.println("Processing generic payment...");
-    }
-
+    // generateReceipt() is concrete
     public void generateReceipt() {
-        System.out.println("Receipt for amount " + amount + " " + currency);
-    }
-
-    public void markAsCompleted() {
-        this.status = "COMPLETED";
-        System.out.println("Payment marked as COMPLETED.");
+        System.out.println("----- RECEIPT -----");
+        System.out.println("Reference ID: " + getReference());
+        System.out.println("Amount: " + amount + " " + currency);
+        System.out.println("Status: " + status);
+        System.out.println("-------------------");
     }
 }

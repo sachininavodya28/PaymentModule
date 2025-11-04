@@ -1,26 +1,33 @@
-import java.util.ArrayList;
-import java.util.List;
-
 public class PaymentTest {
     public static void main(String[] args) {
-        // Create different payment types
-        Payment cod = new CashOnDelivery(2500, "LKR", "Matara, Sri Lanka");
-        Payment bank = new BankTransfer(5000, "LKR", "BOC Bank", "123456789", "REF2025");
-        Payment credit = new CreditCardPayment(10000, "USD", "4111111111111111", "Sachini Navodya", "12/28", 20000);
-        Payment debit = new DebitCardPayment(4500, "LKR", "5111111111111111", "Sachini Navodya", "06/27", 8000);
 
-        // Add to list (polymorphism)
-        List<Payment> payments = new ArrayList<>();
-        payments.add(cod);
-        payments.add(bank);
-        payments.add(credit);
-        payments.add(debit);
+        Payable p1 = new CashOnDelivery(2500, "LKR");
+        p1.validate();
+        ((Payment)p1).processPayment();
+        ((Payment)p1).generateReceipt();
 
-        // Process and generate receipts
-        for (Payment p : payments) {
-            p.processPayment();
-            p.generateReceipt();
-            System.out.println("--------------------------------");
-        }
+        System.out.println();
+
+        Payable p2 = new BankTransfer(5000, "LKR", "ACC123456");
+        p2.validate();
+        ((Payment)p2).processPayment();
+        ((Payment)p2).generateReceipt();
+
+        System.out.println();
+
+        CreditCardPayment credit = new CreditCardPayment(10000, "LKR", "41111111", "Sachini", "12/30");
+        credit.validate();
+        credit.applyDiscount(10);
+        credit.processPayment();
+        System.out.println("Final amount to pay (after discount): " + credit.finalAmount());
+        credit.generateReceipt();
+
+        System.out.println();
+
+        DebitCardPayment debit = new DebitCardPayment(8000, "LKR", "5111111", "Navodya", "10/29");
+        debit.applyDiscount(5);
+        debit.processPayment();
+        System.out.println("Final amount to pay (after discount): " + debit.finalAmount());
+        debit.generateReceipt();
     }
 }

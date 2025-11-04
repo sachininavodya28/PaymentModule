@@ -1,20 +1,26 @@
 public class BankTransfer extends Payment {
-    private String bankName;
-    private String accountNumber;
-    private String referenceCode;
 
-    public BankTransfer(double amount, String currency, String bankName, String accountNumber, String referenceCode) {
+    private String bankAccount;
+
+    public BankTransfer(double amount, String currency, String bankAccount) {
         super(amount, currency);
-        this.bankName = bankName;
-        this.accountNumber = accountNumber;
-        this.referenceCode = referenceCode;
+        this.bankAccount = bankAccount;
+    }
+
+    @Override
+    public boolean validate() {
+        System.out.println("Validating Bank Transfer...");
+        return bankAccount != null && !bankAccount.isEmpty();
     }
 
     @Override
     public void processPayment() {
-        System.out.println("Initiating bank transfer to " + bankName +
-                " using account " + accountNumber +
-                " with reference " + referenceCode);
-        markAsCompleted();
+        if (validate()) {
+            status = "COMPLETED";
+            System.out.println("Bank transfer successful from account: " + bankAccount);
+        } else {
+            status = "FAILED";
+            System.out.println("Bank transfer validation failed!");
+        }
     }
 }
